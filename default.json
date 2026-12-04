@@ -29,11 +29,11 @@
     "gomodTidy"
   ],
   "allowedCommands": [
-    "^go fix \\./\\.\\.\\.$"
+    "^go fix -tags=ci \\./\\.\\.\\.$"
   ],
   "postUpgradeTasks": {
     "commands": [
-      "go fix ./..."
+      "go fix -tags=ci ./..."
     ],
     "executionMode": "branch",
     "installTools": {
