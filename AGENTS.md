@@ -40,3 +40,8 @@ This document outlines the architectural rules, coding conventions, and workflow
 ## Testing Style
 
 - **Test Isolation:** Unit tests for `internal/core` use the `core_test` package (black-box testing). This requires importing the `internal/core` package and prefixing its members with `core.` in test code.
+
+## Renovate
+
+- Dependencies are updated monthly by Renovate (`.github/workflows/renovate.yml`, configured in `default.json`) in a single pull request from `renovate-update-dependencies`; `pr_version_bump.yml` bumps the app version. These pull requests are the exception to the rule of not creating them.
+- Do not commit to that branch: Renovate commits with the same author and may overwrite the changes.
