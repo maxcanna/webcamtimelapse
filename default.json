@@ -1,0 +1,133 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "onboarding": false,
+  "requireConfig": "optional",
+  "gitAuthor": "Massimiliano Cannarozzo <maxcanna@gmail.com>",
+  "enabledManagers": [
+    "gomod",
+    "dockerfile",
+    "github-actions"
+  ],
+  "branchPrefix": "renovate-",
+  "dependencyDashboard": {
+    "enabled": false
+  },
+  "prHourlyLimit": 0,
+  "semanticCommits": "disabled",
+  "commitMessageAction": "Update",
+  "commitMessageTopic": "dependencies",
+  "commitMessageExtra": "",
+  "ignoreUnstable": true,
+  "rollbackPrs": false,
+  "separateMajorMinor": false,
+  "separateMultipleMajor": false,
+  "separateMinorPatch": false,
+  "vulnerabilityAlerts": {
+    "enabled": false
+  },
+  "postUpdateOptions": [
+    "gomodTidy"
+  ],
+  "allowedCommands": [
+    "^go fix -tags=ci \\./\\.\\.\\.$"
+  ],
+  "postUpgradeTasks": {
+    "commands": [
+      "go fix -tags=ci ./..."
+    ],
+    "executionMode": "branch",
+    "installTools": {
+      "golang": {}
+    },
+    "fileFilters": [
+      "**/*.go",
+      "go.mod",
+      "go.sum"
+    ]
+  },
+  "packageRules": [
+    {
+      "description": "A single pull request",
+      "matchPackageNames": [
+        "*"
+      ],
+      "groupName": "dependencies",
+      "groupSlug": "update-dependencies"
+    },
+    {
+      "description": "Replacements cannot be grouped",
+      "matchUpdateTypes": [
+        "replacement"
+      ],
+      "enabled": false
+    },
+    {
+      "description": "Like go get -u",
+      "matchManagers": [
+        "gomod"
+      ],
+      "matchDepTypes": [
+        "indirect"
+      ],
+      "enabled": true
+    },
+    {
+      "description": "go get -u never moves to a new major",
+      "matchManagers": [
+        "gomod"
+      ],
+      "matchDatasources": [
+        "go"
+      ],
+      "matchUpdateTypes": [
+        "major"
+      ],
+      "enabled": false
+    },
+    {
+      "description": "go get -u keeps a commit pinned after a release until a newer release",
+      "matchManagers": [
+        "gomod"
+      ],
+      "matchCurrentValue": "/[-.]0\\.\\d{14}-/",
+      "matchUpdateTypes": [
+        "digest"
+      ],
+      "enabled": false
+    },
+    {
+      "description": "Update the go directive too",
+      "matchManagers": [
+        "gomod"
+      ],
+      "matchDepNames": [
+        "go"
+      ],
+      "rangeStrategy": "bump"
+    },
+    {
+      "description": "A digest update would go back to the tag, which lacks fixes of the pinned commit",
+      "matchDepNames": [
+        "securego/gosec"
+      ],
+      "matchUpdateTypes": [
+        "digest",
+        "pinDigest"
+      ],
+      "enabled": false
+    },
+    {
+      "description": "Manual follow-up of a Go minor update",
+      "matchDepNames": [
+        "go",
+        "golang"
+      ],
+      "matchUpdateTypes": [
+        "minor"
+      ],
+      "prBodyNotes": [
+        "Read https://go.dev/blog/go{{newMajor}}.{{newMinor}} and apply the new improvements, fixes and enhancements."
+      ]
+    }
+  ]
+}
