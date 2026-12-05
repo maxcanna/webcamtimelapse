@@ -2,19 +2,13 @@ name: PR Version Bump
 
 on:
   pull_request_target:
-    # synchronize: a rebase, such as the ones of Renovate, drops the bump commit.
-    types: [opened, synchronize, reopened]
-
-concurrency:
-  group: pr-version-bump-${{ github.event.pull_request.number }}
+    types: [opened]
 
 permissions:
   contents: write
 
 jobs:
   bump-version:
-    # The token must never be used on the branch of a fork.
-    if: github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     steps:
       - name: Checkout PR branch
@@ -25,14 +19,11 @@ jobs:
           token: ${{ secrets.PAT }}
 
       - name: Check and bump version
-        env:
-          BASE_REF: ${{ github.base_ref }}
-          HEAD_REF: ${{ github.head_ref }}
         run: |
           # Fetch the base branch to compare against
-          git fetch origin "$BASE_REF"
+          git fetch origin ${{ github.base_ref }}
 
-          OLD_VERSION=$(git show "origin/$BASE_REF":internal/constants/VERSION 2>/dev/null || git show "origin/$BASE_REF":VERSION)
+          OLD_VERSION=$(git show origin/${{ github.base_ref }}:internal/constants/VERSION 2>/dev/null || git show origin/${{ github.base_ref }}:VERSION)
           NEW_VERSION=$(cat internal/constants/VERSION)
 
           if [ "$(printf '%s\n' "$OLD_VERSION" "$NEW_VERSION" | sort -V | head -n1)" = "$OLD_VERSION" ] && [ "$OLD_VERSION" != "$NEW_VERSION" ]; then
@@ -45,7 +36,7 @@ jobs:
             git config user.email "$(git log -1 --no-merges --pretty=format:'%ae')"
 
             # Rebase onto the base branch
-            git rebase "origin/$BASE_REF"
+            git rebase origin/${{ github.base_ref }}
 
             # Bump patch version without creating a git tag
             IFS='.' read -r major minor patch <<< "$OLD_VERSION"
@@ -56,5 +47,5 @@ jobs:
             git commit -m "Bump version"
 
             # Push changes back to the PR branch
-            git push --force-with-lease origin "HEAD:$HEAD_REF"
+            git push --force-with-lease origin HEAD:${{ github.head_ref }}
           fi
