@@ -44,4 +44,5 @@ This document outlines the architectural rules, coding conventions, and workflow
 ## Renovate
 
 - Dependencies are updated monthly by Renovate (`.github/workflows/renovate.yml`, configured in `default.json`) in a single pull request from `renovate-update-dependencies`; `pr_version_bump.yml` bumps the app version. These pull requests are the exception to the rule of not creating them.
+- A pull request labelled `dependencies`, from Renovate or Dependabot, is merged by the `merge` job of `.github/workflows/ci.yml` once all the checks pass; the job uses the `PAT` secret, so that the merge starts the workflows of `master`.
 - Do not commit to that branch: Renovate commits with the same author and may overwrite the changes.
