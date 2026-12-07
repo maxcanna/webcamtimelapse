@@ -38,9 +38,8 @@ jobs:
             # Rebase onto the base branch
             git rebase origin/${{ github.base_ref }}
 
-            # Bump patch version without creating a git tag
-            IFS='.' read -r major minor patch <<< "$OLD_VERSION"
-            echo "$major.$minor.$((patch + 1))" > internal/constants/VERSION
+            # Bump the patch version
+            bash .github/scripts/bump-version.sh
 
             # Commit the change
             git add internal/constants/VERSION

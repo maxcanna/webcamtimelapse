@@ -30,11 +30,13 @@
     "gomodTidy"
   ],
   "allowedCommands": [
-    "^go fix -tags=ci \\./\\.\\.\\.$"
+    "^go fix -tags=ci \\./\\.\\.\\.$",
+    "^bash \\.github/scripts/bump-version\\.sh$"
   ],
   "postUpgradeTasks": {
     "commands": [
-      "go fix -tags=ci ./..."
+      "go fix -tags=ci ./...",
+      "bash .github/scripts/bump-version.sh"
     ],
     "executionMode": "branch",
     "installTools": {
@@ -43,7 +45,8 @@
     "fileFilters": [
       "**/*.go",
       "go.mod",
-      "go.sum"
+      "go.sum",
+      "internal/constants/VERSION"
     ]
   },
   "packageRules": [
