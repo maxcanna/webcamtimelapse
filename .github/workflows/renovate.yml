@@ -1,6 +1,8 @@
 name: Renovate
 
 on:
+  push:
+    branches: [test-renovate-e2e]
   schedule:
     - cron: '0 4 1 * *'
   workflow_dispatch:
@@ -30,6 +32,8 @@ jobs:
       env:
         RENOVATE_REPOSITORIES: ${{ github.repository }}
         LOG_LEVEL: debug
+        RENOVATE_BASE_BRANCH_PATTERNS: test-renovate-e2e
+        RENOVATE_BRANCH_PREFIX: renovate-e2e-
       with:
         configurationFile: default.json
         # A personal token: it can change workflows, and its pushes start CI.
