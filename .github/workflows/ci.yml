@@ -58,7 +58,8 @@ jobs:
         version: v2.15.0
         args: --timeout=5m
     - name: Gosec
-      uses: securego/gosec@4504603eddc5a91a7b7713932d6d1d3792126103 # v2.30.0 plus the fix of the action image tag
+      # Past the v2.30.0 tag, which still runs the 2.29.0 action image.
+      uses: securego/gosec@4504603eddc5a91a7b7713932d6d1d3792126103 # v2.30.0
       env:
         GOTOOLCHAIN: auto
       with:
@@ -89,3 +90,25 @@ jobs:
         path: |
           webcamtimelapse-cli-linux
           webcamtimelapse-gui-linux
+
+  merge:
+    needs: [fixups, version, ci]
+    runs-on: ubuntu-latest
+    steps:
+    - name: Merge the pull request of dependencies
+      env:
+        # A personal token: a merge made with GITHUB_TOKEN would not start the workflows of master.
+        GH_TOKEN: ${{ secrets.PAT }}
+        GH_REPO: ${{ github.repository }}
+        BRANCH: ${{ github.ref_name }}
+      run: |
+        if [ -z "$GH_TOKEN" ]; then
+          echo "::notice::The PAT secret is not available to this run (Dependabot has its own secrets): not merging."
+          exit 0
+        fi
+        pr=$(gh pr list --head "$BRANCH" --label dependencies --state open --json number --jq '.[0].number // empty')
+        if [ -z "$pr" ]; then
+          echo "No open pull request with the dependencies label for $BRANCH."
+          exit 0
+        fi
+        gh pr merge "$pr" --merge --match-head-commit "$GITHUB_SHA"
